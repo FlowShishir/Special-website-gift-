@@ -1079,3 +1079,366 @@ document.addEventListener(
 /* =========================================================
    DONE ❤️
    ========================================================= */
+
+
+/* =========================================
+   NEW YEAR 2027 COUNTDOWN
+   Bangladesh Time: UTC +6
+   ========================================= */
+
+const newYearTarget = new Date(
+  "2027-01-01T00:00:00+06:00"
+).getTime();
+
+const nyDays = document.getElementById("nyDays");
+const nyHours = document.getElementById("nyHours");
+const nyMinutes = document.getElementById("nyMinutes");
+const nySeconds = document.getElementById("nySeconds");
+
+const celebration =
+  document.getElementById("newYearCelebration");
+
+let newYearStarted = false;
+let countdownInterval;
+
+
+/* =========================================
+   COUNTDOWN
+   ========================================= */
+
+function updateNewYearCountdown(){
+
+  const now = Date.now();
+  const distance = newYearTarget - now;
+
+  if(distance <= 0){
+
+    if(nyDays) nyDays.textContent = "00";
+    if(nyHours) nyHours.textContent = "00";
+    if(nyMinutes) nyMinutes.textContent = "00";
+    if(nySeconds) nySeconds.textContent = "00";
+
+    clearInterval(countdownInterval);
+
+    startNewYearCelebration();
+
+    return;
+  }
+
+  const days = Math.floor(
+    distance / (1000 * 60 * 60 * 24)
+  );
+
+  const hours = Math.floor(
+    (distance % (1000 * 60 * 60 * 24)) /
+    (1000 * 60 * 60)
+  );
+
+  const minutes = Math.floor(
+    (distance % (1000 * 60 * 60)) /
+    (1000 * 60)
+  );
+
+  const seconds = Math.floor(
+    (distance % (1000 * 60)) /
+    1000
+  );
+
+  if(nyDays)
+    nyDays.textContent = String(days).padStart(2,"0");
+
+  if(nyHours)
+    nyHours.textContent = String(hours).padStart(2,"0");
+
+  if(nyMinutes)
+    nyMinutes.textContent = String(minutes).padStart(2,"0");
+
+  if(nySeconds)
+    nySeconds.textContent = String(seconds).padStart(2,"0");
+
+}
+
+
+/* =========================================
+   START CELEBRATION
+   ========================================= */
+
+function startNewYearCelebration(){
+
+  if(newYearStarted) return;
+
+  newYearStarted = true;
+
+  if(!celebration) return;
+
+  celebration.classList.add("active");
+
+  document.body.style.overflow = "hidden";
+
+  startFireworks();
+
+  startBalloons();
+
+}
+
+
+/* =========================================
+   BALLOON ANIMATION
+   ========================================= */
+
+function startBalloons(){
+
+  const container =
+    document.getElementById("balloonContainer");
+
+  if(!container) return;
+
+  const colors = [
+    "#ff5798",
+    "#ffd166",
+    "#a78bfa",
+    "#67e8f9",
+    "#ff8fab",
+    "#ffffff"
+  ];
+
+  function createBalloon(){
+
+    if(!celebration.classList.contains("active"))
+      return;
+
+    const balloon =
+      document.createElement("div");
+
+    balloon.className = "ny-balloon";
+
+    const color =
+      colors[Math.floor(Math.random()*colors.length)];
+
+    balloon.style.background = color;
+    balloon.style.color = color;
+
+    balloon.style.left =
+      Math.random()*95 + "%";
+
+    const duration =
+      9 + Math.random()*7;
+
+    balloon.style.setProperty(
+      "--duration",
+      duration + "s"
+    );
+
+    balloon.style.animationDelay =
+      Math.random()*1.5 + "s";
+
+    container.appendChild(balloon);
+
+    setTimeout(()=>{
+      balloon.remove();
+    },(duration+2)*1000);
+
+  }
+
+  for(let i=0;i<18;i++){
+
+    setTimeout(createBalloon,i*180);
+
+  }
+
+  setInterval(createBalloon,650);
+
+}
+
+
+/* =========================================
+   FIREWORKS ANIMATION
+   ========================================= */
+
+function startFireworks(){
+
+  const canvas =
+    document.getElementById("fireworksCanvas");
+
+  if(!canvas) return;
+
+  const ctx = canvas.getContext("2d");
+
+  if(!ctx) return;
+
+  let width;
+  let height;
+
+  function resizeCanvas(){
+
+    const ratio =
+      Math.min(window.devicePixelRatio || 1,2);
+
+    width = window.innerWidth;
+    height = window.innerHeight;
+
+    canvas.width = width*ratio;
+    canvas.height = height*ratio;
+
+    ctx.setTransform(ratio,0,0,ratio,0,0);
+
+  }
+
+  resizeCanvas();
+
+  window.addEventListener(
+    "resize",
+    resizeCanvas
+  );
+
+  const particles = [];
+
+  const colors = [
+    "#ff78ad",
+    "#ffd166",
+    "#ffffff",
+    "#c4a1ff",
+    "#67e8f9",
+    "#ff9f68"
+  ];
+
+
+  function explode(x,y){
+
+    const color =
+      colors[Math.floor(Math.random()*colors.length)];
+
+    const amount = 65;
+
+    for(let i=0;i<amount;i++){
+
+      const angle =
+        (Math.PI*2*i)/amount;
+
+      const speed =
+        1.5 + Math.random()*4;
+
+      particles.push({
+
+        x:x,
+        y:y,
+
+        vx:Math.cos(angle)*speed,
+        vy:Math.sin(angle)*speed,
+
+        alpha:1,
+
+        size:1.5+Math.random()*2.5,
+
+        color:color,
+
+        gravity:0.035+Math.random()*0.025
+
+      });
+
+    }
+
+  }
+
+
+  function randomFirework(){
+
+    explode(
+      50+Math.random()*(width-100),
+      50+Math.random()*(height*.55)
+    );
+
+  }
+
+
+  function animate(){
+
+    if(!celebration.classList.contains("active"))
+      return;
+
+    ctx.clearRect(0,0,width,height);
+
+    for(let i=particles.length-1;i>=0;i--){
+
+      const p = particles[i];
+
+      p.x += p.vx;
+      p.y += p.vy;
+
+      p.vy += p.gravity;
+
+      p.alpha -= 0.009;
+
+      ctx.globalAlpha =
+        Math.max(0,p.alpha);
+
+      ctx.fillStyle = p.color;
+
+      ctx.shadowBlur = 12;
+      ctx.shadowColor = p.color;
+
+      ctx.beginPath();
+
+      ctx.arc(
+        p.x,
+        p.y,
+        p.size,
+        0,
+        Math.PI*2
+      );
+
+      ctx.fill();
+
+      if(p.alpha<=0){
+
+        particles.splice(i,1);
+
+      }
+
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur = 0;
+
+    requestAnimationFrame(animate);
+
+  }
+
+
+  /* Initial fireworks */
+
+  for(let i=0;i<5;i++){
+
+    setTimeout(randomFirework,i*450);
+
+  }
+
+  /* Continuous fireworks */
+
+  setInterval(()=>{
+
+    randomFirework();
+
+  },850);
+
+  animate();
+
+}
+
+
+/* =========================================
+   INITIALIZE COUNTDOWN
+   ========================================= */
+
+updateNewYearCountdown();
+
+countdownInterval = setInterval(
+  updateNewYearCountdown,
+  1000
+);
+
+
+/* =========================================
+   NEW YEAR DONE ❤️
+   ========================================= */
+       
